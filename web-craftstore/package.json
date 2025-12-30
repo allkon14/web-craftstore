@@ -1,0 +1,25 @@
+{
+  "name": "web-craftstore",
+  "version": "1.0.0",
+  "description": "Онлайн-магазин товаров для рукоделия",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "build": "echo \"No build step required - static files are served directly\"",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "craft",
+    "store",
+    "ecommerce"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {}
+}
+

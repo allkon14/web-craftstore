@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CraftStore - Товар</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-container">
+                <a href="index.html" class="logo">CraftStore</a>
+                <button class="mobile-menu-toggle" aria-label="Меню">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Главная</a></li>
+                    <li><a href="catalog.html" class="nav-link">Каталог</a></li>
+                    <li><a href="cart.html" class="nav-link">Корзина</a></li>
+                    <li><a href="contact.html" class="nav-link">Контакты</a></li>
+                </ul>
+                <button class="theme-toggle" aria-label="Переключить тему">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="product-detail-section">
+            <div class="container">
+                <div id="product-detail" class="product-detail">
+                    <div class="loading">Загрузка товара...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>CraftStore</h3>
+                    <p>Ваш магазин товаров для рукоделия</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Навигация</h4>
+                    <ul>
+                        <li><a href="index.html">Главная</a></li>
+                        <li><a href="catalog.html">Каталог</a></li>
+                        <li><a href="cart.html">Корзина</a></li>
+                        <li><a href="contact.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>Email: info@craftstore.ru</p>
+                    <p>Телефон: +7 (999) 123-45-67</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 CraftStore. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/theme.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        // Загрузка информации о товаре
+        document.addEventListener('DOMContentLoaded', async () => {
+            const productDetail = document.getElementById('product-detail');
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+
+            if (!productId) {
+                productDetail.innerHTML = '<p class="error">Товар не найден</p>';
+                return;
+            }
+
+            try {
+                const products = await API.getProducts();
+                const product = products.find(p => p.id === parseInt(productId));
+
+                if (!product) {
+                    productDetail.innerHTML = '<p class="error">Товар не найден</p>';
+                    return;
+                }
+
+                productDetail.innerHTML = `
+                    <div class="product-detail-content">
+                        <div class="product-detail-image">
+                            <img src="../assets/images/${product.image}" alt="${product.name}" onerror="this.src='../assets/images/placeholder.jpg'">
+                        </div>
+                        <div class="product-detail-info">
+                            <h1 class="product-detail-name">${product.name}</h1>
+                            <p class="product-detail-category">${product.category || 'Товар'}</p>
+                            <p class="product-detail-price">${product.price.toFixed(2)} ₽</p>
+                            <p class="product-detail-description">${product.description}</p>
+                            <div class="product-actions">
+                                <button class="btn btn-primary" onclick="addToCart(${product.id})">Добавить в корзину</button>
+                                <a href="catalog.html" class="btn btn-secondary">Вернуться в каталог</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                productDetail.innerHTML = '<p class="error">Ошибка загрузки товара</p>';
+                console.error('Ошибка загрузки товара:', error);
+            }
+        });
+
+        async function addToCart(productId) {
+            try {
+                await API.addToCart(productId, 1);
+                alert('Товар добавлен в корзину!');
+            } catch (error) {
+                alert('Ошибка при добавлении товара в корзину');
+                console.error('Ошибка:', error);
+            }
+        }
+    </script>
+</body>
+</html>
+

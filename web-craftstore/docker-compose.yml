@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  web-craftstore:
+    build: .
+    container_name: craftstore-app
+    ports:
+      - "3000:3000"
+    volumes:
+      # Монтируем данные товаров для возможности изменения без пересборки
+      - ./backend/data:/app/backend/data
+      # Монтируем фронтенд для возможности изменения без пересборки
+      - ./frontend:/app/frontend
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+    restart: unless-stopped
+

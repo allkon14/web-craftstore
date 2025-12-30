@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CraftStore - Корзина</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="nav-container">
+                <a href="index.html" class="logo">CraftStore</a>
+                <button class="mobile-menu-toggle" aria-label="Меню">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Главная</a></li>
+                    <li><a href="catalog.html" class="nav-link">Каталог</a></li>
+                    <li><a href="cart.html" class="nav-link active">Корзина</a></li>
+                    <li><a href="contact.html" class="nav-link">Контакты</a></li>
+                </ul>
+                <button class="theme-toggle" aria-label="Переключить тему">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="cart-section">
+            <div class="container">
+                <h1 class="page-title">Корзина</h1>
+                <div id="cart-content">
+                    <div class="loading">Загрузка корзины...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>CraftStore</h3>
+                    <p>Ваш магазин товаров для рукоделия</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Навигация</h4>
+                    <ul>
+                        <li><a href="index.html">Главная</a></li>
+                        <li><a href="catalog.html">Каталог</a></li>
+                        <li><a href="cart.html">Корзина</a></li>
+                        <li><a href="contact.html">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>Email: info@craftstore.ru</p>
+                    <p>Телефон: +7 (999) 123-45-67</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 CraftStore. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/theme.js"></script>
+    <script src="../js/validation.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        let allProducts = [];
+
+        // Загрузка корзины и товаров
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                allProducts = await API.getProducts();
+                await loadCart();
+            } catch (error) {
+                document.getElementById('cart-content').innerHTML = '<p class="error">Ошибка загрузки корзины</p>';
+                console.error('Ошибка:', error);
+            }
+        });
+
+        async function loadCart() {
+            const cartContent = document.getElementById('cart-content');
+            try {
+                // Получаем корзину через GET запрос (будет реализовано в бэкенде)
+                // Пока используем localStorage как fallback
+                const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                
+                if (cart.length === 0) {
+                    cartContent.innerHTML = '<p class="empty-cart">Корзина пуста</p>';
+                    return;
+                }
+
+                let total = 0;
+                const cartItems = cart.map(item => {
+                    const product = allProducts.find(p => p.id === item.productId);
+                    if (!product) return '';
+                    const itemTotal = product.price * item.quantity;
+                    total += itemTotal;
+                    return `
+                        <div class="cart-item" data-id="${item.id}">
+                            <div class="cart-item-image">
+                                <img src="../assets/images/${product.image}" alt="${product.name}" onerror="this.src='../assets/images/placeholder.jpg'">
+                            </div>
+                            <div class="cart-item-info">
+                                <h3 class="cart-item-name">${product.name}</h3>
+                                <p class="cart-item-price">${product.price.toFixed(2)} ₽</p>
+                            </div>
+                            <div class="cart-item-quantity">
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</button>
+                                <span class="quantity-value">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                            </div>
+                            <div class="cart-item-total">
+                                <p class="item-total">${itemTotal.toFixed(2)} ₽</p>
+                            </div>
+                            <div class="cart-item-actions">
+                                <button class="btn btn-danger" onclick="removeFromCart(${item.id})">Удалить</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                cartContent.innerHTML = `
+                    <div class="cart-items">
+                        ${cartItems}
+                    </div>
+                    <div class="cart-summary">
+                        <div class="cart-total">
+                            <h3>Итого: <span id="cart-total">${total.toFixed(2)}</span> ₽</h3>
+                        </div>
+                        <form id="checkout-form" class="checkout-form">
+                            <h3>Оформление заказа</h3>
+                            <div class="form-group">
+                                <label for="name">Имя *</label>
+                                <input type="text" id="name" name="name" required>
+                                <span class="error-message"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email *</label>
+                                <input type="email" id="email" name="email" required>
+                                <span class="error-message"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Телефон *</label>
+                                <input type="tel" id="phone" name="phone" required>
+                                <span class="error-message"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="address">Адрес доставки *</label>
+                                <textarea id="address" name="address" rows="3" required></textarea>
+                                <span class="error-message"></span>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Оформить заказ</button>
+                        </form>
+                    </div>
+                `;
+
+                // Валидация формы оформления заказа
+                const form = document.getElementById('checkout-form');
+                if (form) {
+                    form.addEventListener('submit', handleCheckout);
+                }
+            } catch (error) {
+                cartContent.innerHTML = '<p class="error">Ошибка загрузки корзины</p>';
+                console.error('Ошибка:', error);
+            }
+        }
+
+        async function updateQuantity(itemId, newQuantity) {
+            if (newQuantity < 1) {
+                await removeFromCart(itemId);
+                return;
+            }
+            try {
+                await API.updateCartItem(itemId, newQuantity);
+                await loadCart();
+            } catch (error) {
+                alert('Ошибка при обновлении количества');
+                console.error('Ошибка:', error);
+            }
+        }
+
+        async function removeFromCart(itemId) {
+            if (!confirm('Удалить товар из корзины?')) return;
+            try {
+                await API.removeFromCart(itemId);
+                await loadCart();
+            } catch (error) {
+                alert('Ошибка при удалении товара');
+                console.error('Ошибка:', error);
+            }
+        }
+
+        function handleCheckout(e) {
+            e.preventDefault();
+            const form = e.target;
+            if (Validation.validateCheckoutForm(form)) {
+                alert('Заказ успешно оформлен!');
+                localStorage.removeItem('cart');
+                loadCart();
+            }
+        }
+    </script>
+</body>
+</html>
+
